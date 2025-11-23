@@ -1,6 +1,6 @@
 <?php
 // Importa el modelo base, que contiene la conexión PDO y funcionalidad común.
-require_once __DIR__ . '/../core/Model.php';
+require_once __DIR__ . '/../config/Model.php';
 
 // Clase Carrito que extiende del modelo base.
 // Maneja toda la lógica relacionada con carritos de compra:

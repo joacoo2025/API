@@ -1,7 +1,7 @@
 <?php
 // Importa la clase base Model, que provee la conexión PDO ($this->db)
 // y funciones comunes para todos los modelos.
-require_once __DIR__ . '/../core/Model.php';
+require_once __DIR__ . '/../config/Model.php';
 
 // Modelo Compra: maneja registro de compras, detalles,
 // y consulta de historial de compras del usuario.

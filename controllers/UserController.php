@@ -37,7 +37,8 @@ class UserController {
         }
 
         // Si no se envía rol explícitamente, se asigna "cliente" por defecto.
-        $rol = $data['rol'] ?? 'cliente';
+        $rol = 'user';
+
 
         // Intenta registrar al usuario utilizando el modelo.
         // El modelo devuelve el ID nuevo o un array con error si el email ya existe.

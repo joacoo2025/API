@@ -1,7 +1,7 @@
 <?php
 // Importa el modelo base, que contiene la conexión PDO ($this->db)
 // y métodos comunes disponibles para todos los modelos.
-require_once __DIR__ . '/../core/Model.php';
+require_once __DIR__ . '/../config/Model.php';
 
 // Modelo User: maneja registro, login, validación por token y listado de usuarios.
 // Se encarga completamente de la autenticación y almacenamiento de usuarios.
@@ -10,7 +10,7 @@ class User extends Model {
     // --------------------------------------------------------------
     // REGISTRAR NUEVO USUARIO
     // --------------------------------------------------------------
-    public function register($nombre, $email, $password, $rol = 'cliente') {
+    public function register($nombre, $email, $password, $rol = 'user') {
 
         // Verifica si ya existe un usuario con ese email.
         $stmt = $this->db->prepare("SELECT id FROM users WHERE email = ?");

@@ -1,93 +1,74 @@
 <?php
-// Importa el modelo base que contiene la conexión PDO e infraestructura común
-// disponible para todos los modelos de la aplicación.
-require_once __DIR__ . '/../core/Model.php';
+require_once __DIR__ . '/../config/Model.php';
 
-// Modelo Product, encargado de interactuar con la tabla "products".
-// Permite leer, crear, actualizar y eliminar productos dentro del sistema.
 class Product extends Model {
+    protected $table = 'productos';
 
-    /**
-     * Obtiene todos los productos de la tabla products.
-     * Retorna un arreglo asociativo con cada fila obtenida.
-     */
     public function getAll() {
-
-        // Ejecuta directamente una consulta simple, ya que no hay parámetros externos.
-        // query() es segura siempre que no se incluyan valores del usuario.
-        $stmt = $this->db->query("SELECT id, nombre, descripcion, precio, imagen, stock FROM products");
-
-        // Retorna todas las filas como un array asociativo.
+        $stmt = $this->db->query("
+            SELECT id_productos AS id, codigo, nombre, descripcion, precio, imagen,
+                   categoria, marca, peso, stock, descuento, creado
+            FROM {$this->table}
+            ORDER BY creado DESC
+        ");
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Obtiene un único producto según su ID.
-     * Usa una consulta preparada para evitar inyección SQL.
-     */
     public function getById($id) {
-
-        // Prepara consulta asegurando que la variable $id no pueda romper la consulta SQL.
         $stmt = $this->db->prepare("
-            SELECT id, nombre, descripcion, precio, imagen, stock 
-            FROM products 
-            WHERE id = ?
+            SELECT id_productos AS id, codigo, nombre, descripcion, precio, imagen,
+                   categoria, marca, peso, stock, descuento, creado
+            FROM {$this->table}
+            WHERE id_productos = ?
         ");
-
-        // Ejecuta la consulta enviando el ID como parámetro.
         $stmt->execute([$id]);
-
-        // Retorna una sola fila (o false si no se encontró).
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Inserta un producto nuevo en la base de datos.
-     * Recibe los valores correspondientes a cada columna.
-     */
-    public function create($nombre, $descripcion, $precio, $imagen, $stock) {
-
-        // Sentencia INSERT con placeholders para todos los campos.
+    public function create(array $data) {
         $stmt = $this->db->prepare("
-            INSERT INTO products (nombre, descripcion, precio, imagen, stock) 
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO {$this->table}
+            (codigo, nombre, descripcion, precio, imagen, categoria, marca, peso, stock, descuento)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
-
-        // Ejecuta la sentencia usando los valores proporcionados.
-        return $stmt->execute([$nombre, $descripcion, $precio, $imagen, $stock]);
+        return $stmt->execute([
+            $data['codigo'] ?? null,
+            $data['nombre'],
+            $data['descripcion'] ?? null,
+            $data['precio'],
+            $data['imagen'] ?? null,
+            $data['categoria'] ?? null,
+            $data['marca'] ?? null,
+            $data['peso'] ?? null,
+            $data['stock'] ?? 0,
+            $data['descuento'] ?? 0
+        ]);
     }
 
-    /**
-     * Actualiza un producto existente identificado por su ID.
-     * Reemplaza todos los campos, incluida la imagen si se proporciona.
-     */
-    public function update($id, $nombre, $descripcion, $precio, $imagen, $stock) {
-
-        // Consulta UPDATE que reemplaza todos los valores del producto.
+    public function update($id, array $data) {
         $stmt = $this->db->prepare("
-            UPDATE products 
-            SET nombre=?, descripcion=?, precio=?, imagen=?, stock=? 
-            WHERE id=?
+            UPDATE {$this->table}
+            SET codigo = ?, nombre = ?, descripcion = ?, precio = ?, imagen = ?, categoria = ?,
+                marca = ?, peso = ?, stock = ?, descuento = ?
+            WHERE id_productos = ?
         ");
-
-        // Ejecuta actualización.
-        return $stmt->execute([$nombre, $descripcion, $precio, $imagen, $stock, $id]);
+        return $stmt->execute([
+            $data['codigo'] ?? null,
+            $data['nombre'],
+            $data['descripcion'] ?? null,
+            $data['precio'],
+            $data['imagen'] ?? null,
+            $data['categoria'] ?? null,
+            $data['marca'] ?? null,
+            $data['peso'] ?? null,
+            $data['stock'] ?? 0,
+            $data['descuento'] ?? 0,
+            $id
+        ]);
     }
 
-    /**
-     * Elimina un producto según su ID.
-     * Solo borra el registro en la tabla, no los archivos del servidor ni relaciones.
-     */
     public function delete($id) {
-
-        // Consulta preparada para evitar inyección SQL.
-        $stmt = $this->db->prepare("
-            DELETE FROM products 
-            WHERE id=?
-        ");
-
-        // Ejecuta la eliminación del producto.
+        $stmt = $this->db->prepare("DELETE FROM {$this->table} WHERE id_productos = ?");
         return $stmt->execute([$id]);
     }
 }
-?>

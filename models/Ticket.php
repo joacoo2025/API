@@ -1,7 +1,7 @@
 <?php
 // Importa la clase Database, encargada de crear la conexión PDO a la base de datos.
 // Esta clase se encuentra dentro de /config/database.php
-require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/Database.php';
 
 // Modelo Ticket: maneja todo lo relacionado con la tabla "tickets",
 // incluyendo la creación del ticket, búsqueda por compra y búsqueda por número.
