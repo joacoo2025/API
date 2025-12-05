@@ -2,12 +2,22 @@
 require_once __DIR__ . '/../config/Model.php';
 
 class Product extends Model {
+
     protected $table = 'productos';
 
     public function getAll() {
         $stmt = $this->db->query("
-            SELECT id_productos AS id, codigo, nombre, descripcion, precio, imagen,
-                   categoria, marca, peso, stock, descuento, creado
+            SELECT 
+                id_productos AS id, 
+                codigo, 
+                nombre, 
+                descripcion, 
+                precio, 
+                imagen,
+                categoria, 
+                stock AS cantidad,
+                destacado,
+                creado
             FROM {$this->table}
             ORDER BY creado DESC
         ");
@@ -16,8 +26,17 @@ class Product extends Model {
 
     public function getById($id) {
         $stmt = $this->db->prepare("
-            SELECT id_productos AS id, codigo, nombre, descripcion, precio, imagen,
-                   categoria, marca, peso, stock, descuento, creado
+            SELECT 
+                id_productos AS id, 
+                codigo, 
+                nombre, 
+                descripcion, 
+                precio, 
+                imagen,
+                categoria, 
+                stock AS cantidad,
+                destacado,
+                creado
             FROM {$this->table}
             WHERE id_productos = ?
         ");
@@ -28,47 +47,56 @@ class Product extends Model {
     public function create(array $data) {
         $stmt = $this->db->prepare("
             INSERT INTO {$this->table}
-            (codigo, nombre, descripcion, precio, imagen, categoria, marca, peso, stock, descuento)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (codigo, nombre, descripcion, precio, imagen, categoria, stock, destacado)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ");
+
         return $stmt->execute([
-            $data['codigo'] ?? null,
+            $data['codigo'],
             $data['nombre'],
-            $data['descripcion'] ?? null,
+            $data['descripcion'],
             $data['precio'],
-            $data['imagen'] ?? null,
-            $data['categoria'] ?? null,
-            $data['marca'] ?? null,
-            $data['peso'] ?? null,
-            $data['stock'] ?? 0,
-            $data['descuento'] ?? 0
+            $data['imagen'],
+            $data['categoria'],
+            $data['stock'],
+            $data['destacado']
         ]);
     }
 
     public function update($id, array $data) {
+
         $stmt = $this->db->prepare("
             UPDATE {$this->table}
-            SET codigo = ?, nombre = ?, descripcion = ?, precio = ?, imagen = ?, categoria = ?,
-                marca = ?, peso = ?, stock = ?, descuento = ?
+            SET 
+                codigo = ?, 
+                nombre = ?, 
+                descripcion = ?, 
+                precio = ?, 
+                imagen = ?, 
+                categoria = ?, 
+                stock = ?, 
+                destacado = ?
             WHERE id_productos = ?
         ");
+
         return $stmt->execute([
-            $data['codigo'] ?? null,
+            $data['codigo'],
             $data['nombre'],
-            $data['descripcion'] ?? null,
+            $data['descripcion'],
             $data['precio'],
-            $data['imagen'] ?? null,
-            $data['categoria'] ?? null,
-            $data['marca'] ?? null,
-            $data['peso'] ?? null,
-            $data['stock'] ?? 0,
-            $data['descuento'] ?? 0,
+            $data['imagen'],
+            $data['categoria'],
+            $data['stock'],
+            $data['destacado'],
             $id
         ]);
     }
 
     public function delete($id) {
-        $stmt = $this->db->prepare("DELETE FROM {$this->table} WHERE id_productos = ?");
+        $stmt = $this->db->prepare("
+            DELETE FROM {$this->table}
+            WHERE id_productos = ?
+        ");
         return $stmt->execute([$id]);
     }
 }

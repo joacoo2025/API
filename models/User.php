@@ -13,7 +13,7 @@ class User extends Model {
     public function register($nombre, $email, $password, $rol = 'user') {
 
         // Verifica si ya existe un usuario con ese email.
-        $stmt = $this->db->prepare("SELECT id FROM users WHERE email = ?");
+        $stmt = $this->db->prepare("SELECT id_usuario FROM users WHERE email = ?");
         $stmt->execute([$email]);
 
         // Si ya existe, devuelve un mensaje estándar que el controlador traducirá.
@@ -45,7 +45,7 @@ class User extends Model {
 
         // Busca el usuario por email, incluyendo el hash para validar contraseña.
         $stmt = $this->db->prepare("
-            SELECT id, nombre, email, password, rol 
+            SELECT id_usuario, nombre, email, password, rol 
             FROM users 
             WHERE email = ?
         ");
@@ -67,9 +67,9 @@ class User extends Model {
         $update = $this->db->prepare("
             UPDATE users 
             SET token = ? 
-            WHERE id = ?
+            WHERE id_usuario = ?
         ");
-        $update->execute([$token, $user['id']]);
+        $update->execute([$token, $user['id_usuario']]);
 
         // Elimina la contraseña del array por seguridad.
         unset($user['password']);
@@ -90,7 +90,7 @@ class User extends Model {
 
         // Busca al usuario cuyo token coincida.
         $stmt = $this->db->prepare("
-            SELECT id, nombre, email, rol 
+            SELECT id_usuario, nombre, email, rol 
             FROM users 
             WHERE token = ?
         ");
@@ -107,7 +107,7 @@ class User extends Model {
 
         // SELECT directo, ya que no se envían parámetros externos.
         $stmt = $this->db->query("
-            SELECT id, nombre, email, rol 
+            SELECT id_usuario, nombre, email, rol 
             FROM users
         ");
 

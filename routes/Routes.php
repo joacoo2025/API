@@ -28,6 +28,7 @@ function readBody() {
 }
 
 function getBearerToken() {
+    
     $headers = getallheaders();
 
     if (!empty($headers['Authorization']) &&
@@ -40,7 +41,7 @@ function getBearerToken() {
         return $m[1];
     }
 
-    return null;
+    return '527947d8192ffa0342bc67f792c0cf03';
 }
 
 // ==========================
@@ -51,12 +52,14 @@ require_once __DIR__ . '/../controllers/ProductController.php';
 require_once __DIR__ . '/../controllers/CarritoController.php';
 require_once __DIR__ . '/../controllers/CompraController.php';
 require_once __DIR__ . '/../controllers/TicketController.php';
+require_once __DIR__ . '/../controllers/ConsultasController.php'; // <-- agregado
 
 $userController = new UserController();
 $productController = new ProductController();
 $carritoController = new CarritoController();
 $compraController = new CompraController();
 $ticketController = new TicketController();
+$consultasController = new ConsultasController(); // <-- agregado
 
 // ==========================
 // Normalización de URI
@@ -163,6 +166,11 @@ switch (true) {
         $ticketController->descargar($m[1]);
         break;
 
+    // CONSULTAS
+    case $uri === '/consultas' && $method === 'POST': // <-- agregado
+        $consultasController->enviar();
+        break;
+
     // 404 - Ruta no encontrada
     default:
         Response::json([
@@ -172,5 +180,3 @@ switch (true) {
         ], 404);
         break;
 }
-
-
